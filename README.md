@@ -2,7 +2,9 @@
 
 > macOS 原生、单机、开箱即用的研发管理工作台。一个 app 自带后端、SQLite 数据库、Lucene 检索索引和 JDK 运行时 —— 不装 Java、数据库、Redis、Docker，双击安装包就能用。
 
-**下载安装包**：到本仓库的 Releases 页面下载 `研发管理工作台-本地版-2.2.0-arm64.dmg`（本地构建产物在 `dist/`，不入库）｜[技术方案](docs/本地单机版技术方案-2026-12-25.md)
+**下载安装包**：[GitHub Release v2.2.0](https://github.com/xcywwj/RDWorkbench/releases/tag/v2.2.0) 的附件 `RDWorkbench-Local-2.2.0-arm64.dmg`（约 200MB）｜[Gitee 仓库](https://gitee.com/xcywwj/rdworkbench)（源码镜像）｜[技术方案](docs/本地单机版技术方案-2026-12-25.md)
+
+仓库：[GitHub](https://github.com/xcywwj/RDWorkbench) · [Gitee](https://gitee.com/xcywwj/rdworkbench)
 
 ## 功能
 
@@ -94,7 +96,9 @@ cd .. && ./scripts/make-dmg.sh
 
 ## 发布
 
-敏感信息脱敏与 Git 历史清理已经完成，见 [docs/开源发布前检查清单.md](docs/开源发布前检查清单.md)。首个版本 tag：`v2.2.0`。
+首个版本 v2.2.0 已发布：[GitHub Release](https://github.com/xcywwj/RDWorkbench/releases/tag/v2.2.0)（附件含 macOS 安装包）。仓库同步托管于 [GitHub](https://github.com/xcywwj/RDWorkbench) 与 [Gitee](https://gitee.com/xcywwj/rdworkbench)。
+
+敏感信息脱敏与 Git 历史清理见 [docs/开源发布前检查清单.md](docs/开源发布前检查清单.md)。
 
 ## License
 
