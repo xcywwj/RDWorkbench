@@ -1,0 +1,160 @@
+server:
+  # 本地单机版：只监听 127.0.0.1，默认 18080（与在线版无冲突）
+  port: ${WB_PORT:18080}
+  # 只让本机 Nginx 访问，避免绕过反向代理直连应用端口
+  address: ${WB_SERVER_ADDRESS:127.0.0.1}
+  shutdown: graceful
+  tomcat:
+    # 限制请求头/表单体，降低内存类攻击面（JSON 体由 RequestBodyLimitFilter 控制）
+    max-http-form-post-size: 1MB
+    max-swallow-size: 2MB
+    max-connections: 2000
+    threads:
+      max: 100
+
+spring:
+  task:
+    scheduling:
+      # 默认只有 1 个调度线程：邮件收取、定时任务、设备回收会互相排队，池化后互不阻塞
+      pool:
+        size: 4
+      thread-name-prefix: wb-sched-
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  application:
+    name: workbench-server
+  datasource:
+    # 本地单机版：SQLite 单文件（唯一真源）。数据目录由启动器以 WB_DATA_DIR 传入
+    url: jdbc:sqlite:${WB_DATA_DIR:./local-data}/workbench.db?journal_mode=WAL&busy_timeout=5000&foreign_keys=on
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: ${WB_DB_POOL:4}
+      minimum-idle: 1
+      connection-timeout: 5000
+      pool-name: wb-pool
+  flyway:
+    enabled: true
+    locations: classpath:db/migration-sqlite
+    baseline-on-migrate: true
+    validate-on-migrate: true
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+mybatis-plus:
+  # SQLite 的 OffsetDateTime 读写（TEXT，UTC）与 PG 不同，见 SQLiteOffsetDateTimeTypeHandler
+  type-handlers-package: cloud.xcy.workbench.common.mybatis
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: true
+      logic-not-delete-value: false
+
+sa-token:
+  token-name: Authorization
+  # 默认 7 天；可用 WB_TOKEN_TTL 覆盖。active-timeout 到期未访问也会失效
+  timeout: ${WB_TOKEN_TTL:604800}
+  active-timeout: ${WB_TOKEN_ACTIVE_TIMEOUT:604800}
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-read-cookie: false
+  is-read-header: true
+  token-prefix: Bearer
+  is-log: false
+
+springdoc:
+  # 默认关闭；本地调试用 WB_API_DOCS_ENABLED=true 打开
+  api-docs:
+    enabled: ${WB_API_DOCS_ENABLED:false}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${WB_API_DOCS_ENABLED:false}
+    path: /doc.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+wb:
+  local:
+    # 本地单机版：免登录（自动以 org 1 的 admin 登录）。在线版这个值请保持 false
+    enabled: ${WB_LOCAL_ENABLED:true}
+  brief:
+    enabled: ${WB_CLOUD_BRIEF_ENABLED:false}
+    morning-at: ${WB_BRIEF_MORNING_AT:09:00}
+    evening-at: ${WB_BRIEF_EVENING_AT:18:00}
+  mail:
+    watch:
+      enabled: ${WB_MAIL_WATCH_ENABLED:false}
+  admin:
+    username: ${WB_ADMIN_USERNAME:admin}
+    # 留空时启动会生成一次性随机密码并打印到日志，不再使用 admin123
+    password: ${WB_ADMIN_PASSWORD:}
+  # 业务数据加密密钥（邮箱/AI/飞书凭据）。生产必须设置 32 字节以上随机值
+  secret-key: ${WB_SECRET_KEY:}
+  # 仅用于兼容历史密文：迁移完成后应置空
+  secret-key-legacy: ${WB_SECRET_KEY_LEGACY:workbench-dev-secret-change-me}
+  # 接口文档开关（与 springdoc 同步）；生产默认关闭
+  api-docs:
+    enabled: ${WB_API_DOCS_ENABLED:false}
+  ws:
+    allowed-origins: ${WB_WS_ORIGINS:*}
+  cors:
+    allowed-origins: ${WB_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  agent:
+    # 长会话上下文：最近原文的字符预算，超出部分压缩成摘要
+    history-max-chars: ${WB_AGENT_HISTORY_CHARS:20000}
+    summary-max-chars: ${WB_AGENT_SUMMARY_CHARS:3000}
+    compact-batch-chars: ${WB_AGENT_COMPACT_BATCH_CHARS:12000}
+    compact-enabled: ${WB_AGENT_COMPACT_ENABLED:true}
+  ai:
+    # 每组织每日 token 上限；0 = 不限制（自用）。对外开放时配置成真实额度
+    daily-token-limit: ${WB_AI_DAILY_TOKEN_LIMIT:0}
+  push:
+    enabled: ${WB_PUSH_ENABLED:false}
+    app-id: ${WB_PUSH_APP_ID:}
+    service-account-file: ${WB_PUSH_SERVICE_ACCOUNT_FILE:}
+    # AGC「API 客户端」的 ID/密钥（勾选 Push Kit 权限），不是 App 的 client_secret
+    client-id: ${WB_PUSH_CLIENT_ID:}
+    client-secret: ${WB_PUSH_CLIENT_SECRET:}
+  knowledge:
+    file-dir: ${WB_DATA_DIR:./local-data}/kb-files
+    index-dir: ${WB_DATA_DIR:./local-data}/index/kb
+    chunk-size: ${WB_KB_CHUNK_SIZE:800}
+  embedding:
+    enabled: ${WB_EMBEDDING_ENABLED:false}
+    base-url: ${WB_EMBEDDING_BASE_URL:}
+    api-key: ${WB_EMBEDDING_API_KEY:}
+    model: ${WB_EMBEDDING_MODEL:doubao-embedding-vision-251215}
+    path: ${WB_EMBEDDING_PATH:/embeddings/multimodal}
+    dimensions: ${WB_EMBEDDING_DIMENSIONS:1024}
+  chat:
+    enabled: ${WB_CHAT_ENABLED:false}
+    base-url: ${WB_CHAT_BASE_URL:https://ark.cn-beijing.volces.com/api/v3}
+    api-key: ${WB_CHAT_API_KEY:}
+    model: ${WB_CHAT_MODEL:}
+    path: ${WB_CHAT_PATH:/chat/completions}
+
+logging:
+  level:
+    root: INFO
+    cloud.xcy.workbench: INFO
+    com.baomidou.mybatisplus: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"

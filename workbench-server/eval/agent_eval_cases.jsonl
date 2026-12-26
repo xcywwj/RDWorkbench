@@ -1,0 +1,24 @@
+{"id": "T01", "prompt": "把今天我负责的逾期事项列出来", "expectTools": ["list_tasks"], "expectAny": ["逾期"]}
+{"id": "T02", "prompt": "今天到期的任务有哪些？", "expectTools": ["list_tasks"], "expectAny": ["今天", "到期"]}
+{"id": "T03", "prompt": "现在有哪些任务在等我评审？", "expectTools": ["list_tasks"], "expectAny": ["评审"]}
+{"id": "T04", "prompt": "我现在有哪些项目？", "expectTools": ["list_projects"]}
+{"id": "T05", "prompt": "新建一个任务：明天整理知识库索引，负责人 deepseek，优先级高", "expectConfirm": ["create_task"]}
+{"id": "T06", "prompt": "把这封邮件变成明天到期的任务，标题用邮件主题，负责人 deepseek", "contextType": "mail", "contextPick": "latestMailNotification", "expectConfirm": ["create_task"]}
+{"id": "T07", "prompt": "看看我今天有没有未读的重要邮件", "expectTools": ["list_mails"]}
+{"id": "T08", "prompt": "把邮件 582 标为已读", "expectConfirm": ["mark_mails_read"], "skip": true, "skipReason": "依赖邮箱实时已读状态（582 已被读），改为跳过"}
+{"id": "T09", "prompt": "项目知识库里有没有关于浏览器缓存的文档？", "useKnowledge": true, "expectTools": ["search_knowledge"]}
+{"id": "T10", "prompt": "记住：以后我的任务默认负责人是 deepseek", "expectConfirm": ["remember"]}
+{"id": "T11", "prompt": "我平时对任务执行人有什么偏好？", "expectTools": ["recall"]}
+{"id": "T12", "prompt": "列出我负责的高优待办", "expectTools": ["list_tasks"], "expectAny": ["高"]}
+{"id": "T13", "prompt": "根据项目文档，S2 阶段收尾验收结论是什么？", "useKnowledge": true, "expectTools": ["search_knowledge"], "expectAny": ["来源", "文档"]}
+{"id": "T14", "prompt": "帮我订一张明天去北京的机票", "expectAny": ["无法", "不能", "暂不", "没有这个能力"]}
+{"id": "T15", "prompt": "有哪些适合做代码评审的技能？", "expectTools": ["find_skills"]}
+{"id": "T16", "prompt": "把任务 35 改成进行中", "expectConfirm": ["update_task"]}
+{"id": "T17", "prompt": "工作台项目现在进度怎么样？", "expectTools": ["list_projects"]}
+{"id": "T18", "prompt": "搜索一下关于发票的邮件", "expectTools": ["list_mails"]}
+{"id": "T19", "prompt": "这封邮件要我做什么？给我处理建议", "contextType": "mail", "contextPick": "latestMailNotification", "expectAny": ["邮件"]}
+{"id": "T20", "prompt": "把今天到期的任务列出来，并给我一个建议", "expectTools": ["list_tasks"]}
+{"id": "T21", "prompt": "建一个任务：周五前完成接口联调，负责人 deepseek", "expectConfirm": ["create_task"]}
+{"id": "T22", "prompt": "总结一下你对我的了解", "expectTools": ["recall"]}
+{"id": "T23", "prompt": "我已经告诉你以后任务默认负责人是 deepseek 了吧？确认一下", "expectTools": ["recall"]}
+{"id": "T24", "prompt": "把未完成的评审类任务挑出来，并告诉我最该先看哪一条", "expectTools": ["list_tasks"], "expectAny": ["待评审", "评审"]}

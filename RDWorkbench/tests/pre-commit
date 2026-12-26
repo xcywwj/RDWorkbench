@@ -1,0 +1,44 @@
+#!/bin/bash
+# RDWorkbench pre-commit 钩子（示例）
+#
+# 安装（在仓库根执行；不要直接复制，用软链才能跟着仓库更新）：
+#   ln -sf ../../RDWorkbench/tests/pre-commit .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+#
+# 临时跳过：SKIP_PRECOMMIT=1 git commit ...
+#
+# 做两件事：
+#   1) 全量 swiftc -typecheck（抓跨文件编译错误，约 20-30s）
+#   2) 纯逻辑单测（全量源码编译一次 + 运行，首次约 40s，源码未变走缓存）
+# 不跑 run-tests.sh：CLI 自检依赖已构建的二进制，提交时机器上不一定有，也可能被正在运行的应用占用。
+set -uo pipefail
+
+if [ "${SKIP_PRECOMMIT:-0}" = "1" ]; then
+  echo "SKIP_PRECOMMIT=1，跳过 RDWorkbench 提交前检查"
+  exit 0
+fi
+
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || {
+  echo "✗ 不在 git 仓库内，无法定位仓库根" >&2
+  exit 1
+}
+cd "$ROOT" || exit 1
+
+TESTS_DIR="$ROOT/RDWorkbench/tests"
+[ -x "$TESTS_DIR/typecheck.sh" ] || { echo "✗ 缺少 $TESTS_DIR/typecheck.sh" >&2; exit 1; }
+[ -x "$TESTS_DIR/unit/run-unit-tests.sh" ] || { echo "✗ 缺少 $TESTS_DIR/unit/run-unit-tests.sh" >&2; exit 1; }
+
+echo "→ [pre-commit] 全量类型检查"
+if ! "$TESTS_DIR/typecheck.sh"; then
+  echo "✗ 类型检查未通过，提交中止（改动 RDWorkbench/Sources/App 后请先修编译错误）" >&2
+  exit 1
+fi
+
+echo "→ [pre-commit] 纯逻辑单测"
+if ! "$TESTS_DIR/unit/run-unit-tests.sh"; then
+  echo "✗ 单测未通过，提交中止" >&2
+  exit 1
+fi
+
+echo "✓ [pre-commit] RDWorkbench 检查全部通过"
+exit 0

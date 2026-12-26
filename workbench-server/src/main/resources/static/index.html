@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>研发管理工作台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 登录 -->
+  <div id="login" class="login-wrap hidden">
+    <form id="login-form" class="login-card">
+      <h1>研发管理工作台</h1>
+      <p class="muted">登录后进入在线工作台</p>
+      <label>用户名<input id="username" autocomplete="username" value="admin"></label>
+      <label>密码<input id="password" type="password" autocomplete="current-password"></label>
+      <label>设备
+        <select id="clientType">
+          <option value="mac">macOS</option>
+          <option value="win">Windows</option>
+          <option value="mobile">手机</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">登录</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">研发管理工作台</div>
+      <nav>
+        <button class="nav" data-view="projects">项目</button>
+        <button class="nav" data-view="tasks">任务</button>
+        <button class="nav" data-view="code">代码</button>
+        <button class="nav" data-view="kb">知识库</button>
+        <button class="nav" data-view="agent">AI 助手</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="org-switch" class="org-switch"></div>
+        <div id="user-line" class="muted"></div>
+        <button id="logout" class="ghost">退出</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div id="view-title" class="view-title">项目</div>
+        <div id="health" class="muted small"></div>
+      </header>
+
+      <section id="view-projects" class="view">
+        <div class="toolbar">
+          <input id="project-keyword" placeholder="搜索项目">
+          <select id="project-status">
+            <option value="">全部状态</option>
+            <option>进行中</option>
+            <option>待评审</option>
+            <option>已完成</option>
+            <option>已暂停</option>
+          </select>
+          <button id="project-refresh" class="ghost">刷新</button>
+        </div>
+        <div id="projects-list" class="list"></div>
+      </section>
+
+      <section id="view-tasks" class="view hidden">
+        <div class="toolbar">
+          <input id="task-keyword" placeholder="搜索任务">
+          <select id="task-status">
+            <option value="">全部状态</option>
+            <option>待办</option>
+            <option>进行中</option>
+            <option>待评审</option>
+            <option>已完成</option>
+          </select>
+          <button id="task-refresh" class="ghost">刷新</button>
+        </div>
+        <div id="tasks-list" class="list"></div>
+      </section>
+
+      <section id="view-code" class="view hidden">
+        <div class="toolbar">
+          <button id="code-refresh" class="ghost">刷新</button>
+          <button id="code-new" class="primary">新增仓库</button>
+          <span id="code-hint" class="muted small"></span>
+        </div>
+        <div id="code-repos" class="list"></div>
+      </section>
+
+      <section id="view-kb" class="view hidden">
+        <div class="toolbar">
+          <input id="kb-query" placeholder="检索知识库，例如：下周上线计划">
+          <button id="kb-search" class="primary">搜索</button>
+          <button id="kb-new" class="ghost">新建文档</button>
+          <span id="kb-stats" class="muted small"></span>
+        </div>
+        <div id="kb-results" class="list"></div>
+
+        <form id="kb-form" class="kb-form hidden">
+          <input id="kb-title" placeholder="标题" required>
+          <input id="kb-kind" placeholder="类型：doc/tech/note" value="doc">
+          <textarea id="kb-content" rows="8" placeholder="正文" required></textarea>
+          <div class="row">
+            <button type="submit" class="primary">保存</button>
+            <button type="button" id="kb-cancel" class="ghost">取消</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="view-agent" class="view hidden">
+        <div id="chat-log" class="chat-log"></div>
+        <div id="confirm-box" class="confirm-box hidden"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" placeholder="问点什么，例如：列出当前项目 / 把任务 3 标记为进行中" autocomplete="off">
+          <button type="submit" class="primary">发送</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- 代码仓库 新建/编辑 -->
+  <dialog id="code-dialog" class="code-dialog">
+    <form id="code-form" class="code-form" novalidate autocomplete="off">
+      <h2 id="code-dialog-title">新增仓库</h2>
+      <p class="muted small">配置保存到服务端；Git 同步、编译与打开 IDE 由绑定的本机设备执行。</p>
+      <label class="code-field">仓库名称
+        <input id="code-name" placeholder="例如：workbench-server" maxlength="200">
+      </label>
+      <label class="code-field">归属项目
+        <select id="code-project"><option value="">不归属项目</option></select>
+      </label>
+      <label class="code-field">设备 ID
+        <input id="code-device" list="code-device-list" placeholder="选择在线设备，或手动填写设备 ID" maxlength="64">
+      </label>
+      <datalist id="code-device-list"></datalist>
+      <p id="code-device-hint" class="muted small code-device-hint"></p>
+      <label class="code-field">本地目录
+        <input id="code-local-path" placeholder="例如：/Users/you/projects/workbench-server" maxlength="1000">
+      </label>
+      <label class="code-field">仓库地址
+        <input id="code-repo-url" placeholder="例如：git@github.com:org/repo.git" maxlength="500">
+      </label>
+      <div class="code-field-row">
+        <label class="code-field">默认分支
+          <input id="code-default-branch" placeholder="main" value="main" maxlength="120">
+        </label>
+        <label class="code-field">编译命令（可留空）
+          <input id="code-build-cmd" placeholder="例如：npm run build" maxlength="1000">
+        </label>
+      </div>
+      <p id="code-form-error" class="error"></p>
+      <div class="code-form-actions">
+        <button type="button" id="code-form-cancel" class="ghost">取消</button>
+        <button type="submit" id="code-form-save" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
